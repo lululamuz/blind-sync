@@ -310,6 +310,10 @@ export function workspaceScreen(app) {
         }[stg] || { melody: true, drums: true, harmony: true });
       }
       ovText.className = `ov-text ov-${stg}`;
+      // Small screens: bring the track being revealed into view.
+      if ((stg === 'melody' || stg === 'drums') && window.matchMedia('(max-width: 1000px)').matches) {
+        el.querySelector(`.track-${stg}`)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      }
       if (stg === 'timesup') ovText.replaceChildren(fitText(h('span', { class: 'big' }, "TIME'S UP.")), h('span', { class: 'serif' }, 'Ready to hear what you made?'));
       else if (stg === 'melody') ovText.replaceChildren(h('span', { class: 'tag tag-melody' }, '01 — THE MELODY'), h('span', { class: 'serif' }, `by ${mName}`));
       else if (stg === 'drums') ovText.replaceChildren(h('span', { class: 'tag tag-drums' }, '02 — THE BEAT'), h('span', { class: 'serif' }, `by ${dName}`));
@@ -384,7 +388,9 @@ function runParticles(canvas) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const W = r.width, H = r.height, cx = W / 2, cy = H / 2;
   const N = 170;
-  const colsA = ['#FF2E9A', '#5D00FF', '#EF3D8B'], colsB = ['#35C8B4', '#CFFF04', '#A4CF4A'];
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const colsA = [css('--fuchsia') || '#FF2E9A', css('--indigo') || '#5D00FF', css('--pink') || '#EF3D8B'];
+  const colsB = [css('--menthe') || '#35C8B4', css('--lime') || '#CFFF04', css('--verveine') || '#A4CF4A'];
   const ps = [];
   for (let i = 0; i < N * 2; i++) {
     const a = i < N;

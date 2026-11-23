@@ -2,7 +2,7 @@
 
 **Create separately. Listen together.**
 
-A **CoreLabSystems:CT** project by **Lulu**.
+A **CoreLabSystems:CT** project by **Lulu**. · Final version (v1.4)
 
 BLIND SYNC is a two-player music game that runs in the browser. One player makes the **melody** and the other makes the **drums**. It starts blind, opens up into live collaboration, and ends with both players interpreting the same one-word prompt through sound.
 
@@ -136,7 +136,7 @@ Both players have to agree before roles swap, before a round starts, before a tr
 - The mobile layout works but is secondary. The design targets laptops.
 
 ## Notes on the design system
-- **Colour roles:** paper, mint and pale yellow for surfaces · fuchsia → indigo = **Melody** · mint → cyber lime = **Drums** · graphite for outlines and type.
+- **Palette — Y2K Sticker:** pastel paper, sky and butter surfaces with a faint checkerboard · pink → lavender (`--fuchsia` → `--indigo`) = **Melody** · sky → lime (`--menthe` → `--lime`) = **Drums** · graphite for outlines and type. All colours come from the variables at the top of `docs/css/styles.css`, so a palette change is one edit there.
 - **Type:** Syne (display wordmark), Space Grotesk (UI), DM Sans (body and instructions), Instrument Serif italic (expressive accents only, never instructions).
 - **Texture:** CSS halftone dot fields with fading masks, SVG noise grain (lighter in the editor), and canvas halftone waves in the hero and the reveal.
 - **Shape:** 1.5px black outlines, hard offset sticker shadows, and uneven corner radii, so not every element is the same rounded rectangle.

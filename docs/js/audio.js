@@ -22,15 +22,16 @@ export const DRUM_INFO = {
   clap: { label: 'CLAP', hint: 'snare · middle' },
   tss: { label: 'TSS', hint: 'hi-hat · high' },
   // Expanded mode
-  open: { label: 'OPEN', hint: 'open hat · airy' },
+  open: { label: 'OPEN', hint: 'open hat' },
   tom: { label: 'TOM', hint: 'tom · deep' },
-  shake: { label: 'SHAKE', hint: 'shaker · texture' },
+  shake: { label: 'SHAKE', hint: 'shaker' },
 };
 
 // System harmony: a quiet 4-bar progression under the 1-bar player loop.
 const CHORDS = [['C3', 'E3', 'G3'], ['A2', 'C3', 'E3'], ['F2', 'A2', 'C3'], ['G2', 'B2', 'D3']];
 const BASS = ['C2', 'A1', 'F1', 'G1'];
 const OCTAVE_SHIFT = { softKeys: 0, brightSynth: 1, pluck: 0, dreamy: 0 };
+const SILENT_WAV = 'data:audio/wav;base64,UklGRvQHAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YdAHAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 const LOOP_SECONDS = (60 / 100) * 4 * 4; // 4 bars at 100 BPM = 9.6 s
 
 function shift(note, oct) {
@@ -60,13 +61,55 @@ class AudioEngine {
   /** Must be called from a user gesture (browser autoplay rules). */
   async start() {
     if (!this.available) return false;
+    this._phoneUnlock();
     if (!this.started) {
       await Tone.start();
       this._build();
       this.started = true;
+      const raw = Tone.getContext?.().rawContext || Tone.context?.rawContext;
+      if (raw && 'onstatechange' in raw) raw.addEventListener('statechange', () => this._emitState());
+      // iPhone pauses audio when the tab is hidden or a call comes in: resume when we come back.
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) this.resume(); });
+    } else if (this.needsTap) {
+      await this.resume();
     }
     this._emitState();
     return true;
+  }
+
+  /** True when sound was started but the phone suspended it (needs one more tap). */
+  get needsTap() {
+    if (!this.started) return false;
+    const st = Tone.getContext?.().state || Tone.context?.state;
+    return st && st !== 'running';
+  }
+
+  async resume() {
+    if (!this.started) return;
+    try { await (Tone.getContext?.() || Tone.context).resume(); } catch {}
+    this._emitState();
+  }
+
+  /**
+   * iPhone fixes, run inside the tap:
+   *  - audioSession 'playback' (Safari 17+) plays Web Audio like music, not like a ringtone,
+   *    so the side silent switch doesn't mute it;
+   *  - a looping silent <audio> element does the same on older iOS versions.
+   */
+  _phoneUnlock() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+    if (this._silent) return;
+    try {
+      const el = document.createElement('audio');
+      el.setAttribute('x-webkit-airplay', 'deny');
+      el.setAttribute('playsinline', '');
+      el.preload = 'auto';
+      el.loop = true;
+      el.src = SILENT_WAV;
+      const p = el.play();
+      if (p && p.catch) p.catch(() => {});
+      this._silent = el;
+    } catch {}
   }
 
   _build() {

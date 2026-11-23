@@ -106,7 +106,7 @@ export function createMelodyGrid(opts = {}) {
   const notice = h('p', { class: 'hidden-notice', 'aria-live': 'polite' });
   const modeSeg = segmented('Melody editor mode', [[false, 'SIMPLE'], [true, 'EXPANDED']], expanded, v => setExpanded(v));
   const octSeg = segmented('Note range', OCT_KEYS.map(k => [k, OCT_LABEL[k]]), octKey, k => showOctave(k), 'seg-oct');
-  const tools = withControls ? h('div', { class: 'seq-tools' }, modeSeg.el, octSeg.el, notice) : null;
+  const tools = withControls ? h('div', { class: 'seq-tools' }, modeSeg.el, octSeg.el, notice, h('p', { class: 'swipe-hint' }, '← swipe the grid to see all 16 steps →')) : null;
   const el = h('div', { class: 'seq seq-melody' }, tools, grid);
 
   function setExpanded(v) {
@@ -207,7 +207,7 @@ export function createDrumGrid(opts = {}) {
   const modeSeg = segmented('Drum editor mode', [[false, 'SIMPLE'], [true, 'EXPANDED']], expanded, v => {
     expanded = v; prefs.drumsExpanded = v; savePrefs(); paint();
   });
-  const tools = withControls ? h('div', { class: 'seq-tools' }, modeSeg.el, notice) : null;
+  const tools = withControls ? h('div', { class: 'seq-tools' }, modeSeg.el, notice, h('p', { class: 'swipe-hint' }, '← swipe the grid to see all 16 steps →')) : null;
   const el = h('div', { class: 'seq seq-drums' }, tools, grid);
 
   function paint() {

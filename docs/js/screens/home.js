@@ -145,8 +145,8 @@ export function homeScreen(app) {
     ctx.globalCompositeOperation = 'multiply';
     const gap = 10, time = t / 1000;
     const systems = [
-      { c1: [255, 46, 154], c2: [93, 0, 255], phase: 0, amp: 0.22, freq: 1.6, y0: 0.42, side: 0 },
-      { c1: [53, 200, 180], c2: [207, 255, 4], phase: 2, amp: 0.2, freq: 2.3, y0: 0.58, side: 1 },
+      { c1: cssRGB('--fuchsia', [255, 46, 154]), c2: cssRGB('--indigo', [93, 0, 255]), phase: 0, amp: 0.22, freq: 1.6, y0: 0.42, side: 0 },
+      { c1: cssRGB('--menthe', [53, 200, 180]), c2: cssRGB('--lime', [207, 255, 4]), phase: 2, amp: 0.2, freq: 2.3, y0: 0.58, side: 1 },
     ];
     for (const s of systems) {
       for (let x = gap / 2; x < W; x += gap) {
@@ -157,7 +157,12 @@ export function homeScreen(app) {
         ctx.fillStyle = `rgb(${col.join(',')})`;
         for (let y = gap / 2; y < H; y += gap) {
           const d = (y - cy) / (H * 0.16);
-          const rad = 4.6 * Math.exp(-d * d) * (0.55 + 0.45 * weight);
+          // Round halftone vignette: dots shrink smoothly toward an oval edge,
+          // so the cloud has soft round sides instead of being cut off by the canvas.
+          const ex = (x - W / 2) / (W / 2), ey = (y - H / 2) / (H / 2);
+          const k = Math.min(1, Math.max(0, (Math.hypot(ex, ey) - 0.5) / 0.48));
+          const fade = 1 - k * k * (3 - 2 * k);
+          const rad = 4.6 * Math.exp(-d * d) * (0.55 + 0.45 * weight) * fade;
           if (rad < 0.45) continue;
           ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
         }
@@ -171,6 +176,13 @@ export function homeScreen(app) {
     el,
     destroy() { cancelAnimationFrame(raf); if (demoPlaying) audio.stop(); },
   };
+}
+
+/** Read a palette colour (hex) from the CSS variables, so the canvas follows the colour theme. */
+function cssRGB(name, fallback) {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const m = v.match(/^#([0-9a-f]{6})$/i);
+  return m ? [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)) : fallback;
 }
 
 function stepCard(num, title, text, icon, fill, cls) {

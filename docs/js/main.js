@@ -199,7 +199,7 @@ function navTo(id) {
 function soundButton() {
   const on = audio.started && !audio.muted;
   return h('button', {
-    class: `btn btn-sound btn-sm ${on ? 'on' : 'off'}`,
+    class: `btn btn-sound btn-sm ${on && !audio.needsTap ? 'on' : 'off'} ${audio.needsTap || !audio.started ? 'wants-tap' : ''}`,
     'aria-pressed': on ? 'true' : 'false',
     onclick: async () => {
       if (!audio.started) await ensureSound();
@@ -207,9 +207,18 @@ function soundButton() {
       renderHeader();
       syncAudio();
     },
-  }, svg(motif.speaker(on)), on ? 'Sound on' : audio.started ? 'Muted' : 'Turn sound on');
+    'aria-label': audio.needsTap ? 'Tap to turn sound back on' : on ? 'Sound on' : audio.started ? 'Muted' : 'Turn sound on',
+  }, svg(motif.speaker(on && !audio.needsTap)), h('span', { class: 'lbl' }, audio.needsTap ? 'Tap for sound' : on ? 'Sound on' : audio.started ? 'Muted' : 'Turn sound on'));
 }
 audio.onState(() => { renderHeader(); document.body.classList.toggle('is-muted', audio.muted); });
+
+// Phones: any tap starts / resumes the sound engine (iOS only allows this inside a user gesture).
+async function unlockFromGesture() {
+  if (!audio.available) return;
+  if (!audio.started) { await ensureSound(); syncAudio(); return; }
+  if (audio.needsTap) { await audio.resume(); app.lastEpoch = null; syncAudio(); }
+}
+for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, unlockFromGesture, { capture: true, passive: true });
 
 // ------------------------------------------------------------------ routing
 function keyFor() {
