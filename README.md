@@ -31,7 +31,7 @@ Instead of having a winner or loser, I wanted the game to be more about experime
 
 ## AI & External Resources
 
-I used ChatGPT throughout the project to brainstorm ideas, develop the game mechanics, improve the user experience, and help with coding and debugging.
+I used ChatGPT throughout the project to improve the user experience and help with coding and debugging.
 
 Some of the questions and ideas I explored with AI were:
 
@@ -42,4 +42,4 @@ Some of the questions and ideas I explored with AI were:
 
 ## Live Website
 
-[Insert website link]
+https://blind-sync.onrender.com/
