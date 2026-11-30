@@ -12,9 +12,9 @@ I also wanted to make music creation more accessible, so players don't need any 
 
 Two players join the same room and take on different roles: Melody and Drums. The game consists of three rounds:
 
-- **Round 1 — Blind:** Players create music individually without seeing what the other person is making. At the end, both parts are revealed and played together.
-- **Round 2 — Communicate:** Players are allowed to communicate and make changes together in real time.
-- **Round 3 — Prompt:** Both players receive the same prompt and create music based on their own interpretations of it.
+- Round 1 - Blind: Players create music individually without seeing what the other person is making. At the end, both parts are revealed and played together.
+- Round 2 — Communicate: Players are allowed to communicate and make changes together in real time.
+- Round 3 — Prompt: Both players receive the same prompt and create music based on their own interpretations of it.
 
 Players can also experiment with different sounds, switch instruments, and remix their music together.
 
